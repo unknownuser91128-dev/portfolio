@@ -1,0 +1,24 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('writeups', ({ data }) => !data.draft);
+  return entries.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+---
+<Layout title={`${d.title} | Write-up`} description={d.summary}>
+  <div class="post">
+    <a href="/writeups">← all write-ups</a>
+    <div class="meta" style="margin-top:20px">
+      <span>{d.platform}</span><span class={d.difficulty}>{d.difficulty}</span><span>{d.date.toISOString().slice(0, 10)}</span>
+    </div>
+    <h1>{d.title}</h1>
+    <div class="skills">{d.tags.map((t) => <span class="chip">{t}</span>)}</div>
+    <article class="prose"><Content /></article>
+  </div>
+</Layout>

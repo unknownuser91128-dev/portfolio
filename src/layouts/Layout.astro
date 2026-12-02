@@ -1,0 +1,97 @@
+---
+import '../styles/global.css';
+import { PROFILE } from '../data/profile';
+const { title = `${PROFILE.name} | Penetration Tester`, description = 'Penetration testing portfolio and lab write-ups.' } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content={description} />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <title>{title}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap" />
+</head>
+<body>
+  <div id="progress"></div>
+  <div id="scroll-readout">[----------] 0%</div>
+
+  <nav>
+    <div class="nav-inner">
+      <a class="brand" href="/">root@portfolio:~$</a>
+      <div class="nav-links">
+        <a href="/#whoami">whoami</a>
+        <a href="/writeups">write-ups</a>
+        <a href="/#certs">certs</a>
+        <a href="/#contact">contact</a>
+      </div>
+      <div class="status" role="status">
+        <span class="dot"></span><span class="status-main">Status: Online</span>
+        {PROFILE.statusText && <span class="status-sub">{PROFILE.statusText}</span>}
+      </div>
+    </div>
+  </nav>
+
+  <main><slot /></main>
+  <footer>© {new Date().getFullYear()} {PROFILE.name} · Built with Astro · No trackers, no forms</footer>
+
+  <script>
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Typewriter
+    document.querySelectorAll<HTMLElement>('[data-type]').forEach((n) => {
+      const text = n.dataset.type ?? '';
+      if (reduce) { n.textContent = text; return; }
+      n.textContent = '';
+      let i = 0;
+      const t = setInterval(() => {
+        n.textContent = text.slice(0, ++i);
+        if (i >= text.length) clearInterval(t);
+      }, 45);
+    });
+
+    // Scramble headings
+    function scramble(n: HTMLElement) {
+      const final = n.dataset.final ?? n.textContent ?? '';
+      n.dataset.final = final;
+      if (reduce) return;
+      const chars = '!<>-_\\/[]{}=+*^?#01';
+      let f = 0;
+      const t = setInterval(() => {
+        n.textContent = final.split('').map((c, i) => (i < f / 2 ? c : chars[Math.floor(Math.random() * chars.length)])).join('');
+        if (++f > final.length * 2) { clearInterval(t); n.textContent = final; }
+      }, 30);
+    }
+
+    // Reveal on scroll
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        const t = e.target as HTMLElement;
+        if (t.hasAttribute('data-scramble')) scramble(t);
+        t.classList.add('visible');
+        io.unobserve(t);
+      });
+    }, { threshold: 0.15 });
+    document.querySelectorAll('.reveal, [data-scramble]').forEach((n) => io.observe(n));
+
+    // Scroll progress
+    const bar = document.getElementById('progress')!;
+    const readout = document.getElementById('scroll-readout')!;
+    let ticking = false;
+    function update() {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = max > 0 ? Math.round((window.scrollY / max) * 100) : 0;
+      const filled = Math.round(pct / 10);
+      bar.style.width = pct + '%';
+      readout.textContent = `[${'#'.repeat(filled)}${'-'.repeat(10 - filled)}] ${pct}%`;
+      ticking = false;
+    }
+    window.addEventListener('scroll', () => { if (!ticking) { requestAnimationFrame(update); ticking = true; } }, { passive: true });
+    update();
+  </script>
+</body>
+</html>

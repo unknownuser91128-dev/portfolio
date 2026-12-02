@@ -1,0 +1,21 @@
+{
+  "name": "portfolio",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "astro": "^5.0.0"
+  },
+  "engines": {
+    "node": ">=18.20.8"
+  },
+  "description": "npm install     npm run dev        # http://localhost:4321     npm run build      # outputs to dist/",
+  "main": "index.js",
+  "keywords": []
+}

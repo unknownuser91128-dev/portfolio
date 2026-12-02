@@ -1,0 +1,23 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { getCollection } from 'astro:content';
+
+const writeups = (await getCollection('writeups', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+---
+<Layout title="Write-ups">
+  <section>
+    <h2 data-scramble>writeups</h2>
+    <p class="meta">{writeups.length} published</p>
+    <div class="grid">
+      {writeups.map((w) => (
+        <a class="card reveal" href={`/writeups/${w.id}`}>
+          <div class="meta"><span>{w.data.platform}</span><span class={w.data.difficulty}>{w.data.difficulty}</span><span>{w.data.date.toISOString().slice(0, 10)}</span></div>
+          <h3>{w.data.title}</h3>
+          <p>{w.data.summary}</p>
+          <div class="skills">{w.data.tags.map((t) => <span class="chip">{t}</span>)}</div>
+        </a>
+      ))}
+    </div>
+  </section>
+</Layout>

@@ -1,0 +1,15 @@
+---
+title: "Lab Name: Short Description"
+summary: "One or two sentences shown on the card."
+date: 2026-12-05
+platform: "TryHackMe"
+difficulty: "Easy"        # Easy | Medium | Hard | Insane
+tags: ["SQLi", "Web"]
+draft: false
+---
+
+## Recon
+
+Write normal Markdown here. Screenshots go in public/images/ and are used like:
+
+![Description](/images/my-screenshot.png)

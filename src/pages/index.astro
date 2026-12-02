@@ -1,0 +1,76 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { getCollection } from 'astro:content';
+import { PROFILE, CERTS, SOCIALS } from '../data/profile';
+
+const all = (await getCollection('writeups', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const latest = all.slice(0, 3);
+const safe = (u: string) => u.startsWith('https://');
+---
+<Layout>
+  <section id="hero">
+    <div class="prompt"><b>root@kali</b>:~$ whoami</div>
+    <h1>{PROFILE.name}</h1>
+    <div class="role"><span data-type={PROFILE.role}>{PROFILE.role}</span><span class="cursor">&nbsp;</span></div>
+    <div class="hero-actions">
+      <a class="btn solid" href="/writeups">View write-ups</a>
+      <a class="btn" href="#contact">Get in touch</a>
+    </div>
+  </section>
+
+  <section id="whoami">
+    <h2 data-scramble>whoami</h2>
+    <div class="whoami reveal">
+      <div class="card">
+        <p class="term-line">$ cat about.txt</p>
+        {PROFILE.about.map((l) => <p>{l}</p>)}
+        <p class="term-line">$ ls skills/</p>
+        <div class="skills">{PROFILE.skills.map((s) => <span class="chip">{s}</span>)}</div>
+      </div>
+      <div class="card">
+        <div class="stat-block"><div class="stat">{all.length}</div><div class="stat-label">Write-ups published</div></div>
+        <div class="stat-block"><div class="stat">{CERTS.length}</div><div class="stat-label">Certifications</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="labs">
+    <h2 data-scramble>latest_writeups</h2>
+    <div class="grid">
+      {latest.map((w) => (
+        <a class="card reveal" href={`/writeups/${w.id}`}>
+          <div class="meta"><span>{w.data.platform}</span><span class={w.data.difficulty}>{w.data.difficulty}</span><span>{w.data.date.toISOString().slice(0, 10)}</span></div>
+          <h3>{w.data.title}</h3>
+          <p>{w.data.summary}</p>
+          <div class="skills">{w.data.tags.map((t) => <span class="chip">{t}</span>)}</div>
+        </a>
+      ))}
+    </div>
+    <p class="more"><a href="/writeups">All write-ups →</a></p>
+  </section>
+
+  <section id="certs">
+    <h2 data-scramble>certificates</h2>
+    <div class="grid">
+      {CERTS.map((c) => (
+        <article class="card reveal">
+          <h3>{c.name}</h3>
+          <div class="meta"><span>{c.issuer}</span><span>{c.date}</span></div>
+          {c.url && safe(c.url) && <a href={c.url} target="_blank" rel="noopener noreferrer">Verify credential →</a>}
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section id="contact">
+    <h2 data-scramble>contact</h2>
+    <div class="card contact reveal">
+      <div class="prompt"><b>root@kali</b>:~$ ./send_message.sh</div>
+      <a class="mail" href={`mailto:${PROFILE.email}`}>{PROFILE.email}</a>
+      <div class="socials">
+        {SOCIALS.filter((s) => safe(s.url)).map((s) => <a class="btn" href={s.url} target="_blank" rel="noopener noreferrer">{s.label}</a>)}
+      </div>
+    </div>
+  </section>
+</Layout>
