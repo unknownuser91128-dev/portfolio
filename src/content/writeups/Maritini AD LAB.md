@@ -2,7 +2,7 @@
 ---
 title: "Martini AD"
 summary: "AD LAB."
-date: 2026-12-02
+date: 2026-12-03
 platform: "Hack smarter"
 difficulty: "Easy"
 tags: ["Active Directory"]
